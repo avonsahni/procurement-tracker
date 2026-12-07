@@ -3,14 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthContext";
-import { LogOut, User, Shield, ChevronDown, KeyRound, X } from "lucide-react";
-import ChangePassword from "@/components/ChangePassword";
+import { LogOut, User, Shield, ChevronDown, UserCircle } from "lucide-react";
 
 export default function UserMenu() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -75,11 +73,11 @@ export default function UserMenu() {
           {/* Actions */}
           <div className="p-1.5 space-y-0.5">
             <button
-              onClick={() => { setOpen(false); setShowPassword(true); }}
+              onClick={() => { setOpen(false); router.push("/?view=profile"); }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-50 transition text-left"
             >
-              <KeyRound className="w-4 h-4 text-slate-400" />
-              Change Password
+              <UserCircle className="w-4 h-4 text-slate-400" />
+              My Profile
             </button>
             <button
               onClick={handleLogout}
@@ -88,40 +86,6 @@ export default function UserMenu() {
               <LogOut className="w-4 h-4" />
               Sign Out
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Change-password modal */}
-      {showPassword && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: "rgba(15,23,42,0.6)", backdropFilter: "blur(4px)" }}
-          onClick={() => setShowPassword(false)}
-        >
-          <div
-            className="relative w-full max-w-md bg-white border border-slate-200 rounded-2xl p-7 shadow-xl"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center">
-                  <KeyRound className="w-4 h-4 text-blue-600" />
-                </div>
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">Change Password</h2>
-                  <p className="text-xs text-slate-500">Update the password for your account.</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowPassword(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
-                aria-label="Close"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ChangePassword />
           </div>
         </div>
       )}

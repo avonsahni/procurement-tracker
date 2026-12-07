@@ -31,6 +31,11 @@ export const ChangePasswordSchema = z.object({
   newPassword: z.string().min(8, 'new password must be at least 8 characters'),
 });
 
+export const ProfileUpdateSchema = z.object({
+  fullName: z.string().trim().min(1, 'name required').max(200, 'name too long'),
+  jobTitle: z.string().trim().max(200, 'job title too long').optional().default(''),
+});
+
 export const SignupSchema = z.object({
   email:        z.string().trim().email('valid email required'),
   password:     z.string().min(8, 'password must be at least 8 characters'),

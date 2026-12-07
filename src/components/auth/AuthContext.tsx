@@ -18,6 +18,8 @@ interface AuthContextType {
   login: (email: string, password: string, opts?: { transfer?: boolean }) => Promise<void>;
   signup: (email: string, password: string, fullName: string, orgName?: string, extra?: Record<string, unknown>) => Promise<{ needsConfirmation: boolean }>;
   logout: () => Promise<void>;
+  /** Re-fetch the current user from the server (e.g. after a profile edit). */
+  refreshUser: () => Promise<void>;
   /** True when the org is paused, canceled, or the trial has expired */
   isOrgBlocked: boolean;
 }
@@ -119,6 +121,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setEditMode(false);
   };
 
+  const refreshUser = async () => {
+    try {
+      const r = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      const data = r.ok ? await r.json() : { user: null };
+      if (data.user) setUser(data.user);
+    } catch { /* keep current state on network blip */ }
+  };
+
   const isOrgBlocked = (() => {
     if (!user) return false;
     if (user.isPlatformAdmin) return false;
@@ -134,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const effectiveSetEditMode = isOrgBlocked ? (_: boolean) => {} : setEditMode;
 
   return (
-    <AuthContext.Provider value={{ user, loading, editMode: effectiveEditMode, setEditMode: effectiveSetEditMode, login, signup, logout, isOrgBlocked }}>
+    <AuthContext.Provider value={{ user, loading, editMode: effectiveEditMode, setEditMode: effectiveSetEditMode, login, signup, logout, refreshUser, isOrgBlocked }}>
       {children}
     </AuthContext.Provider>
   );
