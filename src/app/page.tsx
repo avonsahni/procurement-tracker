@@ -8,11 +8,12 @@ import BudgetAnalytics from "@/components/BudgetAnalytics";
 import AccountingLedger from "@/components/AccountingLedger";
 import AdminPanel from "@/components/AdminPanel";
 import PlatformPanel from "@/components/PlatformPanel";
+import ProfilePanel from "@/components/ProfilePanel";
 import LandingPage from "@/components/LandingPage";
 import ExpiryBanner from "@/components/ExpiryBanner";
 
-type View = "dashboard" | "budget-analytics" | "accounting-ledger" | "admin" | "platform";
-const PANEL_VIEWS = new Set<string>(["budget-analytics", "accounting-ledger", "admin", "platform"]);
+type View = "dashboard" | "budget-analytics" | "accounting-ledger" | "admin" | "platform" | "profile";
+const PANEL_VIEWS = new Set<string>(["budget-analytics", "accounting-ledger", "admin", "platform", "profile"]);
 
 function HomeInner() {
   const { user, loading, isOrgBlocked } = useAuth();
@@ -68,6 +69,15 @@ function HomeInner() {
       <main className="min-h-screen bg-slate-50">
         {isOrgBlocked && <ExpiryBanner onExport={handleBannerExport} />}
         <PlatformPanel onBack={() => router.back()} />
+      </main>
+    );
+  }
+
+  if (view === "profile") {
+    return (
+      <main className="min-h-screen bg-slate-50">
+        {isOrgBlocked && <ExpiryBanner onExport={handleBannerExport} />}
+        <ProfilePanel onBack={() => router.back()} />
       </main>
     );
   }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthContext";
-import { LogOut, User, Shield, ChevronDown } from "lucide-react";
+import { LogOut, User, Shield, ChevronDown, UserCircle } from "lucide-react";
 
 export default function UserMenu() {
   const { user, logout } = useAuth();
@@ -72,6 +72,13 @@ export default function UserMenu() {
 
           {/* Actions */}
           <div className="p-1.5 space-y-0.5">
+            <button
+              onClick={() => { setOpen(false); router.push("/?view=profile"); }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-50 transition text-left"
+            >
+              <UserCircle className="w-4 h-4 text-slate-400" />
+              My Profile
+            </button>
             <button
               onClick={handleLogout}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50 transition text-left"
