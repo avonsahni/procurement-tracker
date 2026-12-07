@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "./AuthContext";
 import { getCompanyInfo, CompanyInfo } from "@/lib/store";
-import { Lock, Mail, User, ArrowRight, CheckCircle2, Building2, AlertTriangle, Smartphone } from "lucide-react";
+import { createBrowserSupabase } from "@/lib/supabase/client";
+import { Lock, Mail, User, ArrowRight, CheckCircle2, Building2, AlertTriangle, Smartphone, KeyRound } from "lucide-react";
 
 type Mode = "login" | "signup";
 
@@ -25,6 +26,12 @@ function LoginFormBody({
   // Session-transfer prompt state
   const [showTransfer, setShowTransfer] = useState(false);
   const [transferring, setTransferring] = useState(false);
+  // Forgot-password state
+  const [showForgot, setShowForgot] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotError, setForgotError] = useState("");
+  const [forgotSent, setForgotSent] = useState(false);
   const { login, signup } = useAuth();
 
   const switchMode = (m: Mode) => {
@@ -32,7 +39,38 @@ function LoginFormBody({
     setError("");
     setConfirmMessage("");
     setShowTransfer(false);
+    setShowForgot(false);
+    setForgotError("");
+    setForgotSent(false);
     setPassword("");
+  };
+
+  const openForgot = () => {
+    setForgotEmail(email);
+    setForgotError("");
+    setForgotSent(false);
+    setShowForgot(true);
+  };
+
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (forgotLoading) return;
+    setForgotError("");
+    const target = forgotEmail.trim().toLowerCase();
+    if (!target) { setForgotError("Please enter your email."); return; }
+    setForgotLoading(true);
+    try {
+      const supabase = createBrowserSupabase();
+      const { error } = await supabase.auth.resetPasswordForEmail(target, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+      setForgotSent(true);
+    } catch (err: any) {
+      setForgotError(err?.message || "Could not send reset email. Please try again.");
+    } finally {
+      setForgotLoading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -143,6 +181,64 @@ function LoginFormBody({
         </div>
       )}
 
+      {/* Forgot-password panel — shown instead of the form when requested */}
+      {showForgot && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 space-y-3">
+          <div className="flex items-start gap-3">
+            <KeyRound className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-blue-900">Reset your password</p>
+              <p className="text-xs text-blue-700 mt-1">
+                Enter your account email and we&apos;ll send you a link to set a new password.
+              </p>
+            </div>
+          </div>
+
+          {forgotSent ? (
+            <div className="bg-white border border-emerald-200 rounded-lg px-4 py-3 text-sm text-emerald-700 flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>If an account exists for <strong>{forgotEmail.trim().toLowerCase()}</strong>, a reset link is on its way. Check your inbox (and spam).</span>
+            </div>
+          ) : (
+            <form onSubmit={handleForgot} className="space-y-3">
+              {forgotError && (
+                <div className="bg-red-50 text-red-700 px-3 py-2 rounded-lg text-xs border border-red-200 flex items-start gap-2">
+                  <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                  <span>{forgotError}</span>
+                </div>
+              )}
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input
+                  required
+                  type="email"
+                  value={forgotEmail}
+                  onChange={e => setForgotEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 text-sm text-slate-900 placeholder-slate-400 transition"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={forgotLoading}
+                className="w-full py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition"
+              >
+                {forgotLoading ? "Sending…" : "Send reset link"}
+              </button>
+            </form>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowForgot(false)}
+            className="w-full text-xs text-slate-500 hover:text-slate-700 font-medium pt-1"
+          >
+            ← Back to sign in
+          </button>
+        </div>
+      )}
+
+      {!showForgot && (
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm border border-red-200 flex items-start gap-2">
@@ -230,7 +326,20 @@ function LoginFormBody({
             </>
           )}
         </button>
+
+        {mode === "login" && (
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={openForgot}
+              className="text-xs text-slate-500 hover:text-blue-600 font-medium transition"
+            >
+              Forgot password?
+            </button>
+          </div>
+        )}
       </form>
+      )}
 
       {mode === "login" && (
         <p className="text-center text-xs text-slate-500 mt-6">

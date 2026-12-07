@@ -26,6 +26,11 @@ export const LoginSchema = z.object({
   transfer: z.boolean().optional().default(false),
 });
 
+export const ChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'current password required'),
+  newPassword: z.string().min(8, 'new password must be at least 8 characters'),
+});
+
 export const SignupSchema = z.object({
   email:        z.string().trim().email('valid email required'),
   password:     z.string().min(8, 'password must be at least 8 characters'),

@@ -21,6 +21,7 @@ import { CURRENCY_LABELS, formatCurrency } from "@/lib/types";
 import { LogoMark } from "@/components/Logo";
 import HelpButton from "@/components/HelpButton";
 import SiteFooter from "@/components/SiteFooter";
+import ChangePassword from "@/components/ChangePassword";
 
 const API = (path: string, opts?: RequestInit) => {
   const headers = new Headers(opts?.headers);
@@ -2558,9 +2559,33 @@ function SubscriptionSection({ users }: { users: UserAccount[] }) {
   );
 }
 
+function SecuritySection() {
+  return (
+    <div className="space-y-6 max-w-lg">
+      <div>
+        <h2 className="text-xl font-semibold text-slate-900">Security</h2>
+        <p className="text-sm text-slate-500 mt-0.5">Change the password for your own account.</p>
+      </div>
+
+      <div className="bg-white border border-slate-200 rounded-xl p-6">
+        <ChangePassword />
+      </div>
+
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+        <p className="font-medium mb-1">🔑 About passwords</p>
+        <p className="text-xs text-blue-700">
+          This changes only your own login. To reset a password you&apos;ve forgotten, use the
+          “Forgot password?” link on the sign-in screen. Other team members can change their own
+          password from their user menu.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ─────────────────────── main component ───────────────────────
 
-type Tab = "overview" | "projects" | "users" | "branding" | "organisation" | "categories" | "audit" | "export" | "danger" | "subscription";
+type Tab = "overview" | "projects" | "users" | "branding" | "organisation" | "categories" | "audit" | "export" | "security" | "danger" | "subscription";
 
 const NAV: { id: Tab; icon: any; label: string }[] = [
   { id: "overview",      icon: BarChart3,     label: "Overview" },
@@ -2572,11 +2597,12 @@ const NAV: { id: Tab; icon: any; label: string }[] = [
   { id: "categories",    icon: Tag,           label: "Categories" },
   { id: "audit",         icon: Clock,         label: "Audit Log" },
   { id: "export",        icon: Download,      label: "Export Data" },
+  { id: "security",      icon: Key,           label: "Security" },
   { id: "danger",        icon: AlertTriangle, label: "Danger Zone" },
 ];
 
-// Tabs available when the org is expired/paused — read-only + export only.
-const BLOCKED_TABS: Tab[] = ["overview", "subscription", "projects", "audit", "export"];
+// Tabs available when the org is expired/paused — read-only + export + own-account security.
+const BLOCKED_TABS: Tab[] = ["overview", "subscription", "projects", "audit", "export", "security"];
 
 export default function AdminPanel({ onBack, initialTab }: { onBack: () => void; initialTab?: Tab }) {
   const { isOrgBlocked } = useAuth();
@@ -2689,6 +2715,7 @@ export default function AdminPanel({ onBack, initialTab }: { onBack: () => void;
           {tab === "categories"    && <CategoriesSection />}
           {tab === "audit"         && <AuditLogSection />}
           {tab === "export"        && <ExportSection    orgName={orgName} />}
+          {tab === "security"      && <SecuritySection />}
           {tab === "danger"        && <DangerSection    onReset={() => { loadUsers(); loadSampleCount(); }} sampleCount={sampleCount} />}
         </main>
       </div>
