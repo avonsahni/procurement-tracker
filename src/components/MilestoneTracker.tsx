@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import {
   ClipboardList, CheckCircle2, Loader2, ChevronDown, ChevronRight,
-  Plus, Trash2, CalendarDays, AlertCircle,
+  Plus, Trash2, CalendarDays, AlertCircle, Pencil, Check,
 } from "lucide-react";
 import { EXECUTION_MILESTONES, milestoneProgressFromTasks, overallMilestonePct, PackageMilestone, MilestoneTask } from "@/lib/types";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -170,6 +170,9 @@ export default function MilestoneTracker({
 
   // ── Deleting state ─────────────────────────────────────────────────────────
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
+  // Which task's name is currently in inline-edit mode. Names are read-only
+  // until the pencil is clicked, so edit mode can't accidentally rename a task.
+  const [editingNameId, setEditingNameId] = useState<string | null>(null);
 
   // ── Toast state ────────────────────────────────────────────────────────────
   const [toast, setToast] = useState<string | null>(null);
@@ -410,16 +413,53 @@ export default function MilestoneTracker({
 
                         <div className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-slate-300 mt-0.5" />
 
-                        {/* Task name */}
-                        <input
-                          type="text"
-                          value={tEdit.name}
-                          disabled={readonly || deleting}
-                          onChange={e => setTaskEdits(prev => ({ ...prev, [task.id]: { ...tEdit, name: e.target.value } }))}
-                          onBlur={() => handleTaskFieldBlur(task.id)}
-                          className="flex-1 min-w-0 text-xs text-slate-700 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-400 outline-none py-0.5 disabled:cursor-default"
-                          placeholder="Task name"
-                        />
+                        {/* Task name — read-only text with a pencil; editable only after clicking it */}
+                        {editingNameId === task.id && !readonly ? (
+                          <div className="flex-1 min-w-0 flex items-center gap-1">
+                            <input
+                              type="text"
+                              autoFocus
+                              value={tEdit.name}
+                              disabled={deleting}
+                              onChange={e => setTaskEdits(prev => ({ ...prev, [task.id]: { ...tEdit, name: e.target.value } }))}
+                              onBlur={() => { handleTaskFieldBlur(task.id); setEditingNameId(null); }}
+                              onKeyDown={e => {
+                                if (e.key === "Enter") { (e.target as HTMLInputElement).blur(); }
+                                else if (e.key === "Escape") {
+                                  setTaskEdits(prev => ({ ...prev, [task.id]: { ...tEdit, name: task.name } }));
+                                  setEditingNameId(null);
+                                }
+                              }}
+                              className="flex-1 min-w-0 text-xs text-slate-700 bg-white border border-blue-300 rounded px-2 py-1 outline-none focus:border-blue-500 disabled:cursor-default"
+                              placeholder="Task name"
+                            />
+                            <button
+                              type="button"
+                              onMouseDown={e => e.preventDefault()}
+                              onClick={() => { handleTaskFieldBlur(task.id); setEditingNameId(null); }}
+                              className="flex-shrink-0 text-emerald-500 hover:text-emerald-600 transition"
+                              title="Save name"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                            <span className={`text-xs truncate py-0.5 ${tEdit.name ? "text-slate-700" : "text-slate-400 italic"}`}>
+                              {tEdit.name || "Untitled task"}
+                            </span>
+                            {!readonly && !deleting && (
+                              <button
+                                type="button"
+                                onClick={() => setEditingNameId(task.id)}
+                                className="flex-shrink-0 text-slate-300 hover:text-blue-500 transition"
+                                title="Edit task name"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+                        )}
 
                         {/* Dates — calendar icon triggers native date picker */}
                         <div className="flex items-center gap-1 flex-shrink-0">
